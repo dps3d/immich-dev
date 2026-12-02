@@ -20,7 +20,7 @@
   ]);
 </script>
 
-<div class="hidden h-10 md:block xl:w-60 2xl:w-80">
+<div class="hidden h-10 flex-1 md:block">
   <SearchBar placeholder={$t('search_places')} bind:name={searchQuery} showLoadingSpinner={false} />
 </div>
 

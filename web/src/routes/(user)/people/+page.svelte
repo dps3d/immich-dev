@@ -209,9 +209,9 @@
   })}
 >
   {#snippet buttons()}
-    <div class="flex items-center justify-center gap-2">
-      <div class="hidden sm:block">
-        <div class="h-10 w-40 lg:w-80">
+    <div class="flex flex-1 items-center justify-end gap-2">
+      <div class="hidden flex-1 sm:block">
+        <div class="h-10 w-full">
           <SearchBar
             bind:name={searchName}
             placeholder={$t('search_people')}

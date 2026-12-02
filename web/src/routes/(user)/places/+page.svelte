@@ -34,7 +34,7 @@
   description={countVisiblePlaces === 0 && !searchQuery ? undefined : `(${countVisiblePlaces.toLocaleString($locale)})`}
 >
   {#snippet buttons()}
-    <div class="flex place-items-center gap-2">
+    <div class="flex flex-1 place-items-center justify-end gap-2">
       <PlacesControls {placesGroups} bind:searchQuery />
     </div>
   {/snippet}

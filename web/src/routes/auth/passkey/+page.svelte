@@ -3,7 +3,8 @@
   import { createAuthCodeMutation, logoutMutation } from '#lib/queries/auth.query.ts';
   import { MutationCancelledError, createMutation } from '#lib/queries/client.ts';
   import { isPasskeyCancelled, loginWithPasskeyMutation } from '#lib/queries/passkey.query.ts';
-  import { Button, Logo, Text } from '@immich/ui';
+  import { Button, Text } from '@immich/ui';
+  import Logo from '#lib/components/shared-components/LumenLogo.svelte';
   import { onMount } from 'svelte';
   import { t } from 'svelte-i18n';
 

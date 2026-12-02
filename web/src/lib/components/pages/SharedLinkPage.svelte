@@ -10,7 +10,8 @@
   import { setSharedLink } from '#lib/utils.ts';
   import { navigate } from '#lib/utils/navigation.ts';
   import { SharedLinkType, type AssetResponseDto, type SharedLinkResponseDto } from '@immich/sdk';
-  import { Button, Logo, PasswordInput } from '@immich/ui';
+  import { Button, PasswordInput } from '@immich/ui';
+  import Logo from '#lib/components/shared-components/LumenLogo.svelte';
   import { onDestroy, tick } from 'svelte';
   import { t } from 'svelte-i18n';
 
