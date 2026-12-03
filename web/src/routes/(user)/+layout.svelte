@@ -3,6 +3,10 @@
   import NavigationBar from '#lib/components/shared-components/navigation-bar/NavigationBar.svelte';
   import UserSidebar from '#lib/components/shared-components/side-bar/UserSidebar.svelte';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
+  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
+  import { getAllAlbumsQuery } from '#lib/queries/album.query.ts';
+  import { queryClient } from '#lib/queries/client.ts';
+  import { getAssetsByCityQuery } from '#lib/queries/search.query.ts';
   import { lumenUiStore } from '#lib/stores/lumen-ui.svelte.ts';
   import { PERSISTENT_SHELL_CONTEXT, userLayoutStore } from '#lib/stores/user-layout.svelte.ts';
   import { openFileUploadDialog } from '#lib/utils/file-uploader.ts';
@@ -104,7 +108,19 @@
     };
 
     document.addEventListener('scroll', handleCaptureScroll, { capture: true, passive: true });
+
+    // Background warm-up for Albums and Places after initial timeline settles
+    const prefetchTimer = setTimeout(() => {
+      if (!authManager.authenticated) {
+        return;
+      }
+      void queryClient.prefetchQuery(getAllAlbumsQuery({ isOwned: true })).catch(() => {});
+      void queryClient.prefetchQuery(getAllAlbumsQuery({ isShared: true })).catch(() => {});
+      void queryClient.prefetchQuery(getAssetsByCityQuery()).catch(() => {});
+    }, 2500);
+
     return () => {
+      clearTimeout(prefetchTimer);
       document.removeEventListener('scroll', handleCaptureScroll, true);
     };
   });
