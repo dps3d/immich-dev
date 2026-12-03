@@ -2,6 +2,7 @@
   import type { ComboBoxOption } from '#lib/components/shared-components/Combobox.svelte';
   import SettingsLanguageSelector from '#lib/components/shared-components/settings/SettingsLanguageSelector.svelte';
   import { fallbackLocale, locales } from '#lib/constants.ts';
+  import { lumenUiStore } from '#lib/stores/lumen-ui.svelte.ts';
   import {
     alwaysLoadOriginalFile,
     alwaysLoadOriginalVideo,
@@ -68,6 +69,16 @@
         <Switch
           checked={themeManager.preference === ThemePreference.System}
           onCheckedChange={handleToggleSystemTheme}
+        />
+      </Field>
+
+      <Field
+        label="Анімація перемикання режимів (Studio / Cinema)"
+        description="Світловий перехід при перемиканні між режимами Studio та Cinema (Alt+M)"
+      >
+        <Switch
+          checked={lumenUiStore.modeAnimationEnabled}
+          onCheckedChange={(checked) => lumenUiStore.setModeAnimationEnabled(checked)}
         />
       </Field>
 

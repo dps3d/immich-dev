@@ -20,6 +20,8 @@
           document.documentElement.classList.remove('dark');
           document.documentElement.classList.add('light');
         }
+        const lumenMode = localStorage.getItem('lumen-ui-mode');
+        document.documentElement.dataset.lumenMode = lumenMode === 'cinema' ? 'cinema' : 'studio';
       } catch {
         // noop
       }

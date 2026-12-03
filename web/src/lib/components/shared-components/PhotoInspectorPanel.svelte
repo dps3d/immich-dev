@@ -1,0 +1,258 @@
+<script lang="ts">
+  import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
+  import { authManager } from '#lib/managers/auth-manager.svelte.ts';
+  import { getAssetInfoQuery } from '#lib/queries/asset.query.ts';
+  import { createQuery } from '#lib/queries/client.ts';
+  import { handleDownloadAsset } from '#lib/services/asset.service.ts';
+  import { lumenUiStore } from '#lib/stores/lumen-ui.svelte.ts';
+  import { locale } from '#lib/stores/preferences.store.ts';
+  import { getAssetMediaUrl, handlePromiseError } from '#lib/utils.ts';
+  import { getByteUnitString } from '#lib/utils/byte-units.ts';
+  import { navigate } from '#lib/utils/navigation.ts';
+  import { AssetMediaSize } from '@immich/sdk';
+  import { Button, Icon, IconButton } from '@immich/ui';
+  import {
+    mdiArrowExpand,
+    mdiCalendarClock,
+    mdiCameraOutline,
+    mdiClose,
+    mdiDownload,
+    mdiHeart,
+    mdiImageOutline,
+    mdiMapMarkerOutline,
+    mdiTagOutline,
+  } from '@mdi/js';
+  import { DateTime } from 'luxon';
+
+  const selectedCount = $derived(assetMultiSelectManager.assets.length);
+  const inspectedId = $derived(assetMultiSelectManager.assets.at(-1)?.id ?? lumenUiStore.lastInspectedAssetId);
+
+  const assetQuery = createQuery(() => ({
+    ...getAssetInfoQuery({ ...authManager.params, id: inspectedId ?? '' }),
+    enabled: Boolean(inspectedId),
+  }));
+
+  const asset = $derived(inspectedId ? assetQuery.data : undefined);
+  const exif = $derived(asset?.exifInfo);
+
+  const formattedDate = $derived.by(() => {
+    if (!asset) {
+      return '';
+    }
+    const raw = exif?.dateTimeOriginal ?? asset.localDateTime ?? asset.fileCreatedAt;
+    return DateTime.fromISO(raw).setLocale($locale).toLocaleString(DateTime.DATETIME_MED);
+  });
+
+  const locationText = $derived(
+    [exif?.city, exif?.state, exif?.country].filter(Boolean).join(', '),
+  );
+
+  const cameraTitle = $derived(
+    [exif?.make, exif?.model].filter(Boolean).join(' '),
+  );
+
+  const exposureSpecs = $derived(
+    [
+      exif?.focalLength ? `${exif.focalLength}mm` : null,
+      exif?.fNumber ? `f/${exif.fNumber}` : null,
+      exif?.exposureTime ? `${exif.exposureTime}s` : null,
+      exif?.iso ? `ISO ${exif.iso}` : null,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  );
+
+  const extBadge = $derived(
+    asset?.originalFileName?.split('.').pop()?.toUpperCase() ?? asset?.type ?? '',
+  );
+</script>
+
+<aside
+  aria-label="Photo Inspector"
+  class="hidden w-76 shrink-0 flex-col border-s border-gray-200 bg-white/95 text-xs text-neutral-800 xl:flex {lumenUiStore.isCinema
+    ? 'dark:border-zinc-900 dark:bg-[#09090b] dark:text-zinc-200'
+    : 'dark:border-[#262a2f] dark:bg-[#15171a] dark:text-neutral-200'}"
+>
+  <div class="flex h-12 shrink-0 items-center justify-between border-b border-gray-200 px-3.5 dark:border-[#262a2f]">
+    <div class="flex items-center gap-2">
+      <span class="font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
+        Інспектор
+      </span>
+      {#if selectedCount > 0}
+        <span class="rounded-full bg-immich-primary/15 px-2 py-0.5 font-semibold text-immich-primary dark:bg-immich-dark-primary/15 dark:text-immich-dark-primary">
+          Вибрано: {selectedCount}
+        </span>
+      {/if}
+    </div>
+    <IconButton
+      shape="round"
+      size="small"
+      variant="ghost"
+      color="secondary"
+      icon={mdiClose}
+      title="Сховати панель інспектора"
+      aria-label="Сховати панель інспектора"
+      onclick={() => lumenUiStore.toggleInspector()}
+    />
+  </div>
+
+  {#if asset}
+    <div class="immich-scrollbar flex-1 space-y-4 overflow-y-auto p-3.5">
+      <!-- Preview Thumbnail -->
+      <div class="relative">
+        {#if lumenUiStore.isCinema}
+          <img
+            src={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Thumbnail, cacheKey: asset.thumbhash })}
+            alt=""
+            aria-hidden="true"
+            class="pointer-events-none absolute -inset-2 size-[calc(100%+16px)] max-w-none rounded-xl object-cover opacity-55 blur-xl saturate-150"
+          />
+        {/if}
+        <button
+          type="button"
+          onclick={() => void navigate({ targetRoute: 'current', assetId: asset.id })}
+          class="group relative block aspect-4/3 w-full overflow-hidden rounded-lg border border-gray-200 bg-neutral-100 dark:border-[#2a2e34] dark:bg-[#101113]"
+        >
+        <img
+          src={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Thumbnail, cacheKey: asset.thumbhash })}
+          alt={asset.originalFileName}
+          class="size-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+        />
+        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-linear-to-t from-black/75 via-black/30 to-transparent p-2.5 text-white">
+          <span class="truncate font-medium">{asset.originalFileName}</span>
+          <div class="flex shrink-0 items-center gap-1.5">
+            {#if asset.isFavorite}
+              <Icon icon={mdiHeart} size="14" class="text-rose-400" />
+            {/if}
+            {#if extBadge}
+              <span class="rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold backdrop-blur-xs">
+                {extBadge}
+              </span>
+            {/if}
+          </div>
+        </div>
+        </button>
+      </div>
+
+      <!-- Quick File Specs -->
+      <div class="grid grid-cols-2 gap-2">
+        {#if exif?.exifImageWidth && exif?.exifImageHeight}
+          <div class="rounded-md border border-gray-200 bg-gray-50 p-2 dark:border-[#262a2f] dark:bg-[#1c1f24]">
+            <div class="text-[11px] text-neutral-400">Роздільність</div>
+            <div class="mt-0.5 font-medium">{exif.exifImageWidth} × {exif.exifImageHeight}</div>
+          </div>
+        {/if}
+        {#if exif?.fileSizeInByte}
+          <div class="rounded-md border border-gray-200 bg-gray-50 p-2 dark:border-[#262a2f] dark:bg-[#1c1f24]">
+            <div class="text-[11px] text-neutral-400">Розмір оригіналу</div>
+            <div class="mt-0.5 font-medium text-immich-primary dark:text-immich-dark-primary">
+              {getByteUnitString(exif.fileSizeInByte, $locale)}
+            </div>
+          </div>
+        {/if}
+      </div>
+
+      <!-- Metadata Rows -->
+      <div class="space-y-3 border-t border-gray-200 pt-3 dark:border-[#262a2f]">
+        {#if formattedDate}
+          <div class="flex items-start gap-2.5">
+            <Icon icon={mdiCalendarClock} size="16" class="mt-0.5 shrink-0 text-neutral-400" />
+            <div>
+              <div class="font-medium">{formattedDate}</div>
+              {#if exif?.timeZone}
+                <div class="text-neutral-400">{exif.timeZone}</div>
+              {/if}
+            </div>
+          </div>
+        {/if}
+
+        {#if cameraTitle || exposureSpecs || exif?.lensModel}
+          <div class="flex items-start gap-2.5">
+            <Icon icon={mdiCameraOutline} size="16" class="mt-0.5 shrink-0 text-neutral-400" />
+            <div class="min-w-0 space-y-0.5">
+              {#if cameraTitle}
+                <div class="truncate font-medium">{cameraTitle}</div>
+              {/if}
+              {#if exif?.lensModel}
+                <div class="truncate text-neutral-400">{exif.lensModel}</div>
+              {/if}
+              {#if exposureSpecs}
+                <div class="font-mono text-[11px] text-immich-primary dark:text-immich-dark-primary">
+                  {exposureSpecs}
+                </div>
+              {/if}
+            </div>
+          </div>
+        {/if}
+
+        {#if locationText}
+          <div class="flex items-start gap-2.5">
+            <Icon icon={mdiMapMarkerOutline} size="16" class="mt-0.5 shrink-0 text-neutral-400" />
+            <div class="font-medium">{locationText}</div>
+          </div>
+        {/if}
+      </div>
+
+      <!-- People -->
+      {#if asset.people && asset.people.length > 0}
+        <div class="space-y-1.5 border-t border-gray-200 pt-3 dark:border-[#262a2f]">
+          <div class="font-medium text-neutral-400">Люди ({asset.people.length})</div>
+          <div class="flex flex-wrap gap-1.5">
+            {#each asset.people as person (person.id)}
+              <span class="rounded-full border border-gray-200 bg-gray-100 px-2.5 py-0.5 font-medium dark:border-[#2a2e34] dark:bg-[#1e2126]">
+                {person.name || 'Без імені'}
+              </span>
+            {/each}
+          </div>
+        </div>
+      {/if}
+
+      <!-- Tags -->
+      {#if asset.tags && asset.tags.length > 0}
+        <div class="space-y-1.5 border-t border-gray-200 pt-3 dark:border-[#262a2f]">
+          <div class="flex items-center gap-1 font-medium text-neutral-400">
+            <Icon icon={mdiTagOutline} size="14" />
+            <span>Теги</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            {#each asset.tags as tag (tag.id)}
+              <span class="rounded-md bg-immich-primary/12 px-2 py-0.5 font-medium text-immich-primary dark:bg-immich-dark-primary/15 dark:text-immich-dark-primary">
+                #{tag.value}
+              </span>
+            {/each}
+          </div>
+        </div>
+      {/if}
+    </div>
+
+    <div class="flex shrink-0 items-center gap-2 border-t border-gray-200 p-3 dark:border-[#262a2f]">
+      <Button
+        size="small"
+        variant="ghost"
+        color="secondary"
+        leadingIcon={mdiArrowExpand}
+        class="flex-1"
+        onclick={() => void navigate({ targetRoute: 'current', assetId: asset.id })}
+      >
+        Відкрити
+      </Button>
+      <Button
+        size="small"
+        variant="filled"
+        color="primary"
+        leadingIcon={mdiDownload}
+        class="flex-1"
+        onclick={() => handlePromiseError(handleDownloadAsset(asset, { edited: true }))}
+      >
+        Оригінал
+      </Button>
+    </div>
+  {:else}
+    <div class="flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center text-neutral-400">
+      <Icon icon={mdiImageOutline} size="32" class="opacity-40" />
+      <p class="leading-relaxed">
+        Наведи курсор або вибери фото в стрічці, щоб переглянути EXIF, локацію та деталі без відкриття на весь екран.
+      </p>
+    </div>
+  {/if}
+</aside>

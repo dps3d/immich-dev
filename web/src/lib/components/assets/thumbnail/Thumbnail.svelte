@@ -4,6 +4,7 @@
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
   import type { TimelineAsset } from '#lib/managers/timeline-manager/types.ts';
   import { mediaQueryManager } from '#lib/stores/media-query-manager.svelte.ts';
+  import { lumenUiStore } from '#lib/stores/lumen-ui.svelte.ts';
   import { locale, playVideoThumbnailOnHover } from '#lib/stores/preferences.store.ts';
   import { getAssetMediaUrl, getAssetPlaybackUrl } from '#lib/utils.ts';
   import { moveFocus } from '#lib/utils/focus-util.ts';
@@ -116,11 +117,13 @@
       return;
     }
     mouseOver = true;
+    lumenUiStore.setHoveredAsset(asset.id);
     onMouseEvent?.({ isMouseOver: true, selectedGroupIndex: groupIndex });
   };
 
   const onMouseLeave = () => {
     mouseOver = false;
+    lumenUiStore.clearHoveredAsset(asset.id);
     onMouseEvent?.({ isMouseOver: false, selectedGroupIndex: groupIndex });
   };
 

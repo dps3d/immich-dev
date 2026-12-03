@@ -13,6 +13,7 @@
   import SetVisibilityAction from '#lib/components/timeline/actions/SetVisibilityAction.svelte';
   import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
+  import { lumenUiStore } from '#lib/stores/lumen-ui.svelte.ts';
   import { memoryManager } from '#lib/managers/memory-manager.svelte.ts';
   import { TimelineManager } from '#lib/managers/timeline-manager/timeline-manager.svelte.ts';
   import { createQuery } from '#lib/queries/client.ts';
@@ -78,7 +79,7 @@
 
 <UserPageLayout hideNavbar={assetMultiSelectManager.selectionActive} scrollbar={false}>
   <Timeline enableRouting={true} bind:timelineManager {options} assetInteraction={assetMultiSelectManager} withStacked>
-    {#if authManager.preferences.memories.enabled}
+    {#if authManager.preferences.memories.enabled && !lumenUiStore.isCinema}
       <ImageCarousel {items}>
         {#snippet child(item)}
           <MemoryCard {item} />

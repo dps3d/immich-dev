@@ -1,0 +1,162 @@
+import { browser } from '$app/env';
+import { sidebarStore } from '#lib/stores/sidebar.svelte.ts';
+
+export type LumenUiMode = 'studio' | 'cinema';
+
+const MODE_STORAGE_KEY = 'lumen-ui-mode';
+const INSPECTOR_STORAGE_KEY = 'lumen-inspector-open';
+const STUDIO_SIDEBAR_STORAGE_KEY = 'lumen-studio-sidebar-open';
+const MODE_ANIMATION_STORAGE_KEY = 'lumen-mode-animation';
+
+class LumenUiStore {
+  mode = $state<LumenUiMode>('studio');
+  inspectorOpen = $state(true);
+  studioSidebarOpen = $state(true);
+  cinemaSidebarOpen = $state(false);
+  modeAnimationEnabled = $state(true);
+  hoveredAssetId = $state<string | null>(null);
+  lastInspectedAssetId = $state<string | null>(null);
+
+  transition = $state<{ active: boolean; target: LumenUiMode; seq: number }>({
+    active: false,
+    target: 'studio',
+    seq: 0,
+  });
+
+  isStudio = $derived(this.mode === 'studio');
+  isCinema = $derived(this.mode === 'cinema');
+  isDesktopSidebarOpen = $derived(this.isCinema ? this.cinemaSidebarOpen : this.studioSidebarOpen);
+
+  #hoverTimer: ReturnType<typeof setTimeout> | null = null;
+  #swapTimer: ReturnType<typeof setTimeout> | null = null;
+  #endTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    if (browser) {
+      const savedMode = localStorage.getItem(MODE_STORAGE_KEY);
+      if (savedMode === 'studio' || savedMode === 'cinema') {
+        this.mode = savedMode;
+      }
+
+      const savedInspector = localStorage.getItem(INSPECTOR_STORAGE_KEY);
+      if (savedInspector !== null) {
+        this.inspectorOpen = savedInspector === 'true';
+      }
+
+      const savedStudioSidebar = localStorage.getItem(STUDIO_SIDEBAR_STORAGE_KEY);
+      if (savedStudioSidebar !== null) {
+        this.studioSidebarOpen = savedStudioSidebar === 'true';
+      }
+
+      const savedAnim = localStorage.getItem(MODE_ANIMATION_STORAGE_KEY);
+      if (savedAnim !== null) {
+        this.modeAnimationEnabled = savedAnim === 'true';
+      }
+
+      this.#applyDomAttribute(this.mode);
+    }
+  }
+
+  #applyDomAttribute(mode: LumenUiMode) {
+    if (browser) {
+      document.documentElement.dataset.lumenMode = mode;
+    }
+  }
+
+  #commitMode(mode: LumenUiMode) {
+    this.mode = mode;
+    if (mode === 'cinema') {
+      this.cinemaSidebarOpen = false;
+    }
+    sidebarStore.reset();
+    this.#applyDomAttribute(mode);
+    if (browser) {
+      localStorage.setItem(MODE_STORAGE_KEY, mode);
+    }
+  }
+
+  setMode(mode: LumenUiMode) {
+    if (mode === this.mode) {
+      return;
+    }
+
+    if (this.#swapTimer) {
+      clearTimeout(this.#swapTimer);
+      this.#swapTimer = null;
+    }
+    if (this.#endTimer) {
+      clearTimeout(this.#endTimer);
+      this.#endTimer = null;
+    }
+
+    if (!browser || !this.modeAnimationEnabled) {
+      this.transition = { active: false, target: mode, seq: this.transition.seq + 1 };
+      this.#commitMode(mode);
+      return;
+    }
+
+    const nextSeq = this.transition.seq + 1;
+    this.transition = { active: true, target: mode, seq: nextSeq };
+
+    // Apply theme & layout right as the shutter pulse crests
+    this.#swapTimer = setTimeout(() => {
+      this.#commitMode(mode);
+      this.#swapTimer = null;
+    }, 120);
+
+    this.#endTimer = setTimeout(() => {
+      if (this.transition.seq === nextSeq) {
+        this.transition = { active: false, target: mode, seq: nextSeq };
+      }
+      this.#endTimer = null;
+    }, 560);
+  }
+
+  toggleMode() {
+    this.setMode(this.mode === 'studio' ? 'cinema' : 'studio');
+  }
+
+  toggleInspector() {
+    this.inspectorOpen = !this.inspectorOpen;
+    if (browser) {
+      localStorage.setItem(INSPECTOR_STORAGE_KEY, String(this.inspectorOpen));
+    }
+  }
+
+  toggleDesktopSidebar() {
+    sidebarStore.reset();
+    if (this.isCinema) {
+      this.cinemaSidebarOpen = !this.cinemaSidebarOpen;
+    } else {
+      this.studioSidebarOpen = !this.studioSidebarOpen;
+      if (browser) {
+        localStorage.setItem(STUDIO_SIDEBAR_STORAGE_KEY, String(this.studioSidebarOpen));
+      }
+    }
+  }
+
+  setModeAnimationEnabled(enabled: boolean) {
+    this.modeAnimationEnabled = enabled;
+    if (browser) {
+      localStorage.setItem(MODE_ANIMATION_STORAGE_KEY, String(enabled));
+    }
+  }
+
+  setHoveredAsset(assetId: string) {
+    this.hoveredAssetId = assetId;
+    if (this.#hoverTimer) {
+      clearTimeout(this.#hoverTimer);
+    }
+    this.#hoverTimer = setTimeout(() => {
+      this.lastInspectedAssetId = assetId;
+    }, 90);
+  }
+
+  clearHoveredAsset(assetId: string) {
+    if (this.hoveredAssetId === assetId) {
+      this.hoveredAssetId = null;
+    }
+  }
+}
+
+export const lumenUiStore = new LumenUiStore();

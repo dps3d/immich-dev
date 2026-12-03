@@ -8,15 +8,30 @@
   import SearchBar from '#lib/components/shared-components/search-bar/SearchBar.svelte';
   import SkipLink from '#lib/elements/SkipLink.svelte';
   import { authManager } from '#lib/managers/auth-manager.svelte.ts';
+  import { assetMultiSelectManager } from '#lib/managers/asset-multi-select-manager.svelte.ts';
   import { createQuery } from '#lib/queries/client.ts';
   import { getNotificationsQuery } from '#lib/queries/notification.query.ts';
   import { Route } from '#lib/route.ts';
   import { getGlobalActions } from '#lib/services/app.service.ts';
   import { mediaQueryManager } from '#lib/stores/media-query-manager.svelte.ts';
+  import { lumenUiStore } from '#lib/stores/lumen-ui.svelte.ts';
   import { sidebarStore } from '#lib/stores/sidebar.svelte.ts';
-  import { ActionButton, Button, IconButton } from '@immich/ui';
+  import { SlideshowState, slideshowStore } from '#lib/stores/slideshow.store.ts';
+  import { handlePromiseError } from '#lib/utils.ts';
+  import { navigate } from '#lib/utils/navigation.ts';
+  import { ActionButton, Button, Icon, IconButton, toastManager } from '@immich/ui';
   import Logo from '#lib/components/shared-components/LumenLogo.svelte';
-  import { mdiBellBadge, mdiBellOutline, mdiMagnify, mdiMenu, mdiTrayArrowUp } from '@mdi/js';
+  import {
+    mdiBellBadge,
+    mdiBellOutline,
+    mdiCameraIris,
+    mdiFullscreen,
+    mdiInformationOutline,
+    mdiMagnify,
+    mdiMenu,
+    mdiPlay,
+    mdiTrayArrowUp,
+  } from '@mdi/js';
   import { t } from 'svelte-i18n';
   import { page } from '$app/state';
   import ThemeButton from '../ThemeButton.svelte';
@@ -39,6 +54,22 @@
   const hasUnreadNotifications = $derived(unreadCount > 0);
 
   const { Cast } = $derived(getGlobalActions($t));
+
+  const handleCinemaSlideshow = async () => {
+    const startId =
+      assetMultiSelectManager.assets[0]?.id ??
+      lumenUiStore.hoveredAssetId ??
+      lumenUiStore.lastInspectedAssetId ??
+      document.querySelector<HTMLElement>('[data-asset]')?.dataset.asset;
+
+    if (!startId) {
+      toastManager.info('На цій сторінці немає фото для слайдшоу');
+      return;
+    }
+
+    await navigate({ targetRoute: 'current', assetId: startId });
+    slideshowStore.slideshowState.set(SlideshowState.PlaySlideshow);
+  };
 </script>
 
 <svelte:window bind:innerWidth />
@@ -46,11 +77,12 @@
 <nav id="dashboard-navbar" class="h-(--navbar-height) w-dvw text-sm max-md:h-(--navbar-height-md)">
   <SkipLink text={$t('skip_to_content')} />
   <div
-    class="grid h-full grid-cols-[--spacing(32)_auto] items-center py-2 sidebar:grid-cols-[--spacing(64)_auto] {noBorder
-      ? ''
-      : 'border-b'}"
+    class="grid h-full items-center py-1.5 transition-[grid-template-columns] duration-200 {lumenUiStore.isStudio &&
+    lumenUiStore.studioSidebarOpen
+      ? 'grid-cols-[auto_1fr] sidebar:grid-cols-[16rem_1fr]'
+      : 'grid-cols-[auto_1fr]'} {noBorder ? '' : 'border-b'}"
   >
-    <div class="mx-4 flex flex-row items-center gap-1">
+    <div class="ms-3 me-5 flex flex-row items-center gap-2">
       <IconButton
         id={menuButtonId}
         shape="round"
@@ -58,9 +90,14 @@
         variant="ghost"
         size="medium"
         aria-label={$t('main_menu')}
+        title="Показати / сховати меню"
         icon={mdiMenu}
         onclick={() => {
-          sidebarStore.toggle();
+          if (mediaQueryManager.isFullSidebar) {
+            lumenUiStore.toggleDesktopSidebar();
+          } else {
+            sidebarStore.toggle();
+          }
         }}
         onmousedown={(event: MouseEvent) => {
           if (sidebarStore.isOpen) {
@@ -68,10 +105,13 @@
             event.stopPropagation();
           }
         }}
-        class="sidebar:hidden"
       />
       <a data-sveltekit-preload-data="hover" href={Route.photos()}>
-        <Logo variant={mediaQueryManager.isFullSidebar ? 'inline' : 'icon'} class="max-md:h-12" />
+        <Logo
+          variant={innerWidth >= 640 || mediaQueryManager.isFullSidebar ? 'inline' : 'icon'}
+          size="small"
+          class="max-md:h-10"
+        />
       </a>
     </div>
     <div class="flex items-center justify-between gap-4 pe-6">
@@ -92,27 +132,79 @@
           aria-label={$t('go_to_search')}
         />
 
-        {#if !page.url.pathname.includes('/admin') && onUploadClick}
-          <Button
-            leadingIcon={mdiTrayArrowUp}
-            onclick={onUploadClick}
-            class="hidden lg:flex"
-            variant="ghost"
-            size="medium"
-            color="secondary"
+        {#if !page.url.pathname.includes('/admin')}
+          {#if lumenUiStore.isCinema}
+            <Button
+              leadingIcon={mdiPlay}
+              onclick={() => handlePromiseError(handleCinemaSlideshow())}
+              class="hidden lg:flex"
+              variant="ghost"
+              size="medium"
+              color="secondary"
+            >
+              Слайдшоу
+            </Button>
+            <IconButton
+              color="secondary"
+              shape="round"
+              variant="ghost"
+              size="medium"
+              onclick={() => handlePromiseError(handleCinemaSlideshow())}
+              title="Запустити слайдшоу"
+              aria-label="Запустити слайдшоу"
+              icon={mdiPlay}
+              class="lg:hidden"
+            />
+          {:else if onUploadClick}
+            <Button
+              leadingIcon={mdiTrayArrowUp}
+              onclick={onUploadClick}
+              class="hidden lg:flex"
+              variant="ghost"
+              size="medium"
+              color="secondary"
+            >
+              {$t('upload')}
+            </Button>
+            <IconButton
+              color="secondary"
+              shape="round"
+              variant="ghost"
+              size="medium"
+              onclick={onUploadClick}
+              title={$t('upload')}
+              aria-label={$t('upload')}
+              icon={mdiTrayArrowUp}
+              class="lg:hidden"
+            />
+          {/if}
+        {/if}
+
+        {#if !page.url.pathname.includes('/admin')}
+          <button
+            type="button"
+            onclick={() => lumenUiStore.toggleMode()}
+            title={lumenUiStore.isCinema
+              ? 'Перемкнути у режим Studio (3 колонки + інспектор)'
+              : 'Перемкнути у режим Cinema (OLED на весь екран)'}
+            class="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition sm:inline-flex {lumenUiStore.isCinema
+              ? 'border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800'
+              : 'border-gray-300 bg-gray-100 text-neutral-800 hover:bg-gray-200 dark:border-[#2a2e34] dark:bg-[#1e2126] dark:text-immich-dark-primary dark:hover:bg-[#262a30]'}"
           >
-            {$t('upload')}
-          </Button>
+            <Icon icon={lumenUiStore.isCinema ? mdiFullscreen : mdiCameraIris} size="15" />
+            <span>{lumenUiStore.isCinema ? 'Cinema' : 'Studio'}</span>
+          </button>
+
           <IconButton
-            color="secondary"
             shape="round"
+            color={lumenUiStore.inspectorOpen ? 'primary' : 'secondary'}
             variant="ghost"
             size="medium"
-            onclick={onUploadClick}
-            title={$t('upload')}
-            aria-label={$t('upload')}
-            icon={mdiTrayArrowUp}
-            class="lg:hidden"
+            icon={mdiInformationOutline}
+            title={lumenUiStore.inspectorOpen ? 'Сховати інспектор фото' : 'Показати інспектор фото'}
+            aria-label="Перемкнути інспектор фото"
+            class="hidden xl:inline-flex"
+            onclick={() => lumenUiStore.toggleInspector()}
           />
         {/if}
 
