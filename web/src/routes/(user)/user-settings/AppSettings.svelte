@@ -72,10 +72,7 @@
         />
       </Field>
 
-      <Field
-        label="Анімація перемикання режимів (Studio / Cinema)"
-        description="Світловий перехід при перемиканні між режимами Studio та Cinema (Alt+M)"
-      >
+      <Field label={$t('lumen_mode_animation')} description={$t('lumen_mode_animation_description')}>
         <Switch
           checked={lumenUiStore.modeAnimationEnabled}
           onCheckedChange={(checked) => lumenUiStore.setModeAnimationEnabled(checked)}

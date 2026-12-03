@@ -25,7 +25,9 @@
   ];
 
   const INSPECTOR_ROUTE_PREFIXES = [
+    '/(user)/all',
     '/(user)/photos',
+    '/(user)/videos',
     '/(user)/favorites',
     '/(user)/archive',
     '/(user)/trash',
@@ -139,26 +141,20 @@
   {#if hasPersistentShell}
     <header
       class:hidden={userLayoutStore.hideNavbar}
-      class="{lumenUiStore.isCinema
-        ? 'fixed inset-x-0 top-0 z-30 transition-transform duration-300 ease-out'
-        : 'relative z-20'} {isHeaderAutoHidden ? '-translate-y-full' : 'translate-y-0'}"
+      class="fixed inset-x-0 top-0 z-30 transition-transform duration-300 ease-out {isHeaderAutoHidden
+        ? '-translate-y-full'
+        : 'translate-y-0'}"
     >
       <NavigationBar onUploadClick={() => openFileUploadDialog()} />
     </header>
 
     <div
       tabindex="-1"
-      class="relative z-0 grid overflow-hidden transition-[grid-template-columns,padding-top] duration-250 ease-out
+      class="relative z-0 grid h-dvh overflow-hidden transition-[grid-template-columns,padding-top] duration-280 ease-out
         {reserveSidebarColumn
         ? 'grid-cols-[0px_1fr_auto] sidebar:grid-cols-[16rem_1fr_auto]'
         : 'grid-cols-[0px_1fr_auto]'}
-        {userLayoutStore.hideNavbar
-        ? 'h-dvh pt-(--navbar-height) max-md:pt-(--navbar-height-md)'
-        : lumenUiStore.isCinema
-          ? isHeaderAutoHidden
-            ? 'h-dvh pt-0'
-            : 'h-dvh pt-(--navbar-height) max-md:pt-(--navbar-height-md)'
-          : 'h-[calc(100dvh-var(--navbar-height))] max-md:h-[calc(100dvh-var(--navbar-height-md))]'}"
+        {isHeaderAutoHidden ? 'pt-0' : 'pt-(--navbar-height) max-md:pt-(--navbar-height-md)'}"
     >
       {#if userLayoutStore.customSidebar}
         {@render userLayoutStore.customSidebar()}

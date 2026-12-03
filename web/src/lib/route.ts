@@ -88,7 +88,9 @@ export const Route = {
     `/people/${id}` + asQueryString(params),
 
   // photos
+  all: (params?: { at?: string }) => '/all' + asQueryString(params),
   photos: (params?: { at?: string }) => '/photos' + asQueryString(params),
+  videos: (params?: { at?: string }) => '/videos' + asQueryString(params),
   viewAsset: ({ id }: { id: string }) => `/photos/${id}`,
   archive: () => '/archive',
   favorites: () => '/favorites',

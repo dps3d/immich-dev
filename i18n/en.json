@@ -2436,5 +2436,21 @@
   "you": "You",
   "you_dont_have_any_shared_links": "You don't have any shared links",
   "your_wifi_name": "Your Wi-Fi name",
-  "zoom_image": "Zoom Image"
+  "zoom_image": "Zoom Image",
+  "lumen_all_media": "All media",
+  "lumen_hide_inspector": "Hide photo inspector",
+  "lumen_inspector": "Inspector",
+  "lumen_inspector_empty": "Hover or select a photo in the timeline to inspect EXIF, location, and details without opening fullscreen.",
+  "lumen_mode_animation": "Mode switch animation (Studio / Cinema)",
+  "lumen_mode_animation_description": "Smooth luminous transition when switching between Studio and Cinema modes (Alt+M)",
+  "lumen_no_slideshow_assets": "No photos on this page for a slideshow",
+  "lumen_no_videos": "No videos yet — upload your first video",
+  "lumen_original_file": "Original",
+  "lumen_original_size": "Original size",
+  "lumen_show_inspector": "Show photo inspector",
+  "lumen_switch_to_cinema": "Switch to Cinema mode (OLED fullscreen)",
+  "lumen_switch_to_studio": "Switch to Studio mode (3 columns + inspector)",
+  "lumen_toggle_inspector": "Toggle photo inspector",
+  "lumen_toggle_sidebar": "Show / hide sidebar",
+  "lumen_unnamed_person": "Unnamed"
 }

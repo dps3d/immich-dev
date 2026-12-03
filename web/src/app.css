@@ -161,13 +161,13 @@
 
   /* Track */
   html::-webkit-scrollbar-track {
-    background-color: var(--immich-ui-light-100);
+    background-color: transparent;
     border-radius: 4px;
   }
 
   /* Handle */
   html::-webkit-scrollbar-thumb {
-    background-color: color-mix(in oklab, var(--immich-ui-light-600) 40%, transparent);
+    background-color: color-mix(in oklab, var(--immich-ui-light-600) 28%, transparent);
     border-radius: 4px;
   }
 
@@ -212,10 +212,24 @@
 }
 
 /* Lumen unified compact Cinema-style header + Studio & Cinema themes */
+#dashboard-navbar,
+#dashboard-navbar > div {
+  transition:
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms ease,
+    grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 #main-search-bar {
   border-radius: 0.45rem;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
+  transition:
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms ease,
+    box-shadow 200ms ease;
 }
 
 :root:not([data-lumen-mode='cinema']) #dashboard-navbar {
@@ -323,6 +337,50 @@
   transform: scale(1.035);
   z-index: 15;
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+}
+
+/* Keep edge photos inside viewport when scaling on hover */
+:root[data-lumen-mode='cinema'] [data-asset-id][data-edge='left'] {
+  transform-origin: left center;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] [data-asset-id][data-edge='left']:hover {
+  transform: translateX(8px) scale(1.035);
+}
+
+:root[data-lumen-mode='cinema'] [data-asset-id][data-edge='right'] {
+  transform-origin: right center;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] [data-asset-id][data-edge='right']:hover {
+  transform: translateX(-8px) scale(1.035);
+}
+
+:root[data-lumen-mode='cinema'] [data-asset-id][data-edge='both'] {
+  transform-origin: center center;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] [data-asset-id][data-edge='both']:hover {
+  transform: scale(1.015);
+}
+
+/* Transparent, unobtrusive timeline scrubber */
+[data-id='scrubber'] {
+  background-color: transparent !important;
+  opacity: 0.25;
+  transition: opacity 200ms ease;
+}
+
+[data-id='scrubber']:hover {
+  opacity: 1;
+}
+
+:root[data-lumen-mode='cinema'] [data-id='scrubber'] {
+  opacity: 0.14;
+}
+
+:root[data-lumen-mode='cinema'] [data-id='scrubber']:hover {
+  opacity: 0.95;
 }
 
 @keyframes lumen-shutter-ring {

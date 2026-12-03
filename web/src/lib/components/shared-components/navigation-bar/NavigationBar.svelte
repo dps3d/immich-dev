@@ -33,6 +33,7 @@
     mdiTrayArrowUp,
   } from '@mdi/js';
   import { t } from 'svelte-i18n';
+  import { fade } from 'svelte/transition';
   import { page } from '$app/state';
   import ThemeButton from '../ThemeButton.svelte';
   import UserAvatar from '../UserAvatar.svelte';
@@ -63,7 +64,7 @@
       document.querySelector<HTMLElement>('[data-asset]')?.dataset.asset;
 
     if (!startId) {
-      toastManager.info('На цій сторінці немає фото для слайдшоу');
+      toastManager.info($t('lumen_no_slideshow_assets'));
       return;
     }
 
@@ -77,20 +78,20 @@
 <nav id="dashboard-navbar" class="h-(--navbar-height) w-dvw text-sm max-md:h-(--navbar-height-md)">
   <SkipLink text={$t('skip_to_content')} />
   <div
-    class="grid h-full items-center py-1.5 transition-[grid-template-columns] duration-200 {lumenUiStore.isStudio &&
-    lumenUiStore.studioSidebarOpen
+    class="grid h-full items-center py-1.5 {lumenUiStore.isStudio && lumenUiStore.studioSidebarOpen
       ? 'grid-cols-[auto_1fr] sidebar:grid-cols-[16rem_1fr]'
-      : 'grid-cols-[auto_1fr]'} {noBorder ? '' : 'border-b'}"
+      : 'grid-cols-[auto_1fr] sidebar:grid-cols-[12.5rem_1fr]'} {noBorder ? '' : 'border-b'}"
   >
-    <div class="ms-3 me-5 flex flex-row items-center gap-2">
+    <div class="ms-3 me-4 flex flex-row items-center gap-2">
       <IconButton
         id={menuButtonId}
         shape="round"
         color="secondary"
         variant="ghost"
         size="medium"
+        class="shrink-0"
         aria-label={$t('main_menu')}
-        title="Показати / сховати меню"
+        title={$t('lumen_toggle_sidebar')}
         icon={mdiMenu}
         onclick={() => {
           if (mediaQueryManager.isFullSidebar) {
@@ -106,7 +107,7 @@
           }
         }}
       />
-      <a data-sveltekit-preload-data="hover" href={Route.photos()}>
+      <a data-sveltekit-preload-data="hover" href={Route.all()}>
         <Logo
           variant={innerWidth >= 640 || mediaQueryManager.isFullSidebar ? 'inline' : 'icon'}
           size="small"
@@ -133,60 +134,62 @@
         />
 
         {#if !page.url.pathname.includes('/admin')}
-          {#if lumenUiStore.isCinema}
-            <Button
-              leadingIcon={mdiPlay}
-              onclick={() => handlePromiseError(handleCinemaSlideshow())}
-              class="hidden lg:flex"
-              variant="ghost"
-              size="medium"
-              color="secondary"
-            >
-              Слайдшоу
-            </Button>
-            <IconButton
-              color="secondary"
-              shape="round"
-              variant="ghost"
-              size="medium"
-              onclick={() => handlePromiseError(handleCinemaSlideshow())}
-              title="Запустити слайдшоу"
-              aria-label="Запустити слайдшоу"
-              icon={mdiPlay}
-              class="lg:hidden"
-            />
-          {:else if onUploadClick}
-            <Button
-              leadingIcon={mdiTrayArrowUp}
-              onclick={onUploadClick}
-              class="hidden lg:flex"
-              variant="ghost"
-              size="medium"
-              color="secondary"
-            >
-              {$t('upload')}
-            </Button>
-            <IconButton
-              color="secondary"
-              shape="round"
-              variant="ghost"
-              size="medium"
-              onclick={onUploadClick}
-              title={$t('upload')}
-              aria-label={$t('upload')}
-              icon={mdiTrayArrowUp}
-              class="lg:hidden"
-            />
-          {/if}
+          {#key lumenUiStore.isCinema}
+            <div in:fade={{ duration: 220 }} class="flex items-center">
+              {#if lumenUiStore.isCinema}
+                <Button
+                  leadingIcon={mdiPlay}
+                  onclick={() => handlePromiseError(handleCinemaSlideshow())}
+                  class="hidden lg:flex"
+                  variant="ghost"
+                  size="medium"
+                  color="secondary"
+                >
+                  {$t('slideshow')}
+                </Button>
+                <IconButton
+                  color="secondary"
+                  shape="round"
+                  variant="ghost"
+                  size="medium"
+                  onclick={() => handlePromiseError(handleCinemaSlideshow())}
+                  title={$t('slideshow')}
+                  aria-label={$t('slideshow')}
+                  icon={mdiPlay}
+                  class="lg:hidden"
+                />
+              {:else if onUploadClick}
+                <Button
+                  leadingIcon={mdiTrayArrowUp}
+                  onclick={onUploadClick}
+                  class="hidden lg:flex"
+                  variant="ghost"
+                  size="medium"
+                  color="secondary"
+                >
+                  {$t('upload')}
+                </Button>
+                <IconButton
+                  color="secondary"
+                  shape="round"
+                  variant="ghost"
+                  size="medium"
+                  onclick={onUploadClick}
+                  title={$t('upload')}
+                  aria-label={$t('upload')}
+                  icon={mdiTrayArrowUp}
+                  class="lg:hidden"
+                />
+              {/if}
+            </div>
+          {/key}
         {/if}
 
         {#if !page.url.pathname.includes('/admin')}
           <button
             type="button"
             onclick={() => lumenUiStore.toggleMode()}
-            title={lumenUiStore.isCinema
-              ? 'Перемкнути у режим Studio (3 колонки + інспектор)'
-              : 'Перемкнути у режим Cinema (OLED на весь екран)'}
+            title={lumenUiStore.isCinema ? $t('lumen_switch_to_studio') : $t('lumen_switch_to_cinema')}
             class="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition sm:inline-flex {lumenUiStore.isCinema
               ? 'border-zinc-700 bg-zinc-900 text-zinc-100 hover:bg-zinc-800'
               : 'border-gray-300 bg-gray-100 text-neutral-800 hover:bg-gray-200 dark:border-[#2a2e34] dark:bg-[#1e2126] dark:text-immich-dark-primary dark:hover:bg-[#262a30]'}"
@@ -201,8 +204,8 @@
             variant="ghost"
             size="medium"
             icon={mdiInformationOutline}
-            title={lumenUiStore.inspectorOpen ? 'Сховати інспектор фото' : 'Показати інспектор фото'}
-            aria-label="Перемкнути інспектор фото"
+            title={lumenUiStore.inspectorOpen ? $t('lumen_hide_inspector') : $t('lumen_show_inspector')}
+            aria-label={$t('lumen_toggle_inspector')}
             class="hidden xl:inline-flex"
             onclick={() => lumenUiStore.toggleInspector()}
           />

@@ -40,10 +40,14 @@
   {#each viewerAssets as viewerAsset (viewerAsset.id)}
     {const position = $derived(viewerAsset.position!)}
     {const asset = $derived(viewerAsset.asset!)}
+    {const isLeftEdge = $derived(position.left <= 4)}
+    {const isRightEdge = $derived(position.left + position.width >= width - 4)}
+    {const edge = $derived(isLeftEdge && isRightEdge ? 'both' : isLeftEdge ? 'left' : isRightEdge ? 'right' : 'center')}
 
     <!-- note: don't remove data-asset-id - its used by web e2e tests -->
     <div
       data-asset-id={asset.id}
+      data-edge={edge}
       class="absolute"
       style:top={position.top + 'px'}
       style:inset-inline-start={position.left + 'px'}

@@ -23,6 +23,7 @@
     mdiTagOutline,
   } from '@mdi/js';
   import { DateTime } from 'luxon';
+  import { t } from 'svelte-i18n';
 
   const selectedCount = $derived(assetMultiSelectManager.assets.length);
   const inspectedId = $derived(assetMultiSelectManager.assets.at(-1)?.id ?? lumenUiStore.lastInspectedAssetId);
@@ -76,11 +77,11 @@
   <div class="flex h-12 shrink-0 items-center justify-between border-b border-gray-200 px-3.5 dark:border-[#262a2f]">
     <div class="flex items-center gap-2">
       <span class="font-semibold tracking-wider text-neutral-500 uppercase dark:text-neutral-400">
-        Інспектор
+        {$t('lumen_inspector')}
       </span>
       {#if selectedCount > 0}
         <span class="rounded-full bg-immich-primary/15 px-2 py-0.5 font-semibold text-immich-primary dark:bg-immich-dark-primary/15 dark:text-immich-dark-primary">
-          Вибрано: {selectedCount}
+          {$t('selected_count', { values: { count: selectedCount } })}
         </span>
       {/if}
     </div>
@@ -90,8 +91,8 @@
       variant="ghost"
       color="secondary"
       icon={mdiClose}
-      title="Сховати панель інспектора"
-      aria-label="Сховати панель інспектора"
+      title={$t('lumen_hide_inspector')}
+      aria-label={$t('lumen_hide_inspector')}
       onclick={() => lumenUiStore.toggleInspector()}
     />
   </div>
@@ -138,13 +139,13 @@
       <div class="grid grid-cols-2 gap-2">
         {#if exif?.exifImageWidth && exif?.exifImageHeight}
           <div class="rounded-md border border-gray-200 bg-gray-50 p-2 dark:border-[#262a2f] dark:bg-[#1c1f24]">
-            <div class="text-[11px] text-neutral-400">Роздільність</div>
+            <div class="text-[11px] text-neutral-400">{$t('resolution')}</div>
             <div class="mt-0.5 font-medium">{exif.exifImageWidth} × {exif.exifImageHeight}</div>
           </div>
         {/if}
         {#if exif?.fileSizeInByte}
           <div class="rounded-md border border-gray-200 bg-gray-50 p-2 dark:border-[#262a2f] dark:bg-[#1c1f24]">
-            <div class="text-[11px] text-neutral-400">Розмір оригіналу</div>
+            <div class="text-[11px] text-neutral-400">{$t('lumen_original_size')}</div>
             <div class="mt-0.5 font-medium text-immich-primary dark:text-immich-dark-primary">
               {getByteUnitString(exif.fileSizeInByte, $locale)}
             </div>
@@ -196,11 +197,11 @@
       <!-- People -->
       {#if asset.people && asset.people.length > 0}
         <div class="space-y-1.5 border-t border-gray-200 pt-3 dark:border-[#262a2f]">
-          <div class="font-medium text-neutral-400">Люди ({asset.people.length})</div>
+          <div class="font-medium text-neutral-400">{$t('people')} ({asset.people.length})</div>
           <div class="flex flex-wrap gap-1.5">
             {#each asset.people as person (person.id)}
               <span class="rounded-full border border-gray-200 bg-gray-100 px-2.5 py-0.5 font-medium dark:border-[#2a2e34] dark:bg-[#1e2126]">
-                {person.name || 'Без імені'}
+                {person.name || $t('lumen_unnamed_person')}
               </span>
             {/each}
           </div>
@@ -212,7 +213,7 @@
         <div class="space-y-1.5 border-t border-gray-200 pt-3 dark:border-[#262a2f]">
           <div class="flex items-center gap-1 font-medium text-neutral-400">
             <Icon icon={mdiTagOutline} size="14" />
-            <span>Теги</span>
+            <span>{$t('tags')}</span>
           </div>
           <div class="flex flex-wrap gap-1.5">
             {#each asset.tags as tag (tag.id)}
@@ -234,7 +235,7 @@
         class="flex-1"
         onclick={() => void navigate({ targetRoute: 'current', assetId: asset.id })}
       >
-        Відкрити
+        {$t('open')}
       </Button>
       <Button
         size="small"
@@ -244,14 +245,14 @@
         class="flex-1"
         onclick={() => handlePromiseError(handleDownloadAsset(asset, { edited: true }))}
       >
-        Оригінал
+        {$t('lumen_original_file')}
       </Button>
     </div>
   {:else}
     <div class="flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center text-neutral-400">
       <Icon icon={mdiImageOutline} size="32" class="opacity-40" />
       <p class="leading-relaxed">
-        Наведи курсор або вибери фото в стрічці, щоб переглянути EXIF, локацію та деталі без відкриття на весь екран.
+        {$t('lumen_inspector_empty')}
       </p>
     </div>
   {/if}
