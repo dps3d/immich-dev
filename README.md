@@ -33,7 +33,9 @@
 
 ## Features
 
-> _Work in progress — this section will be updated as features are added or modified._
+- Persistent navigation shell (`NavigationBar` + `UserSidebar`) across user routes to avoid re-mounting the header and sidebar on page switches.
+- Hover preloading (`data-sveltekit-preload-data="hover"`) on sidebar links for faster page transitions.
+- _Further feature additions and adjustments will be listed here as development progresses._
 
 ## Local Development
 
@@ -47,6 +49,14 @@ docker compose -f docker/docker-compose.dev.yml up
 Once started:
 - **Web UI (hot-reload):** `http://localhost:3000`
 - **API / Server:** `http://localhost:2283`
+
+To stop:
+
+```bash
+docker compose -f docker/docker-compose.dev.yml down
+# Optionally stop the Docker daemon (if autostart is disabled):
+sudo systemctl stop docker
+```
 
 > [!TIP]
 > For production deployment on the home server, use [`docker/docker-compose.prod.yml`](docker/docker-compose.prod.yml) to build and run optimized containers from this repository.

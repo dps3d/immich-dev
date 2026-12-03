@@ -77,6 +77,27 @@
     }
   };
 
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.code !== 'KeyA') {
+      return;
+    }
+
+    if (searchStore.isSearchEnabled || assetViewerManager.isViewing || modalManager.isOpen()) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    handlePromiseError(selectAllAssets(timelineManager, assetInteraction));
+  };
+
   const isEmpty = $derived(timelineManager.isInitialized && timelineManager.months.length === 0);
   let isShortcutModalOpen = false;
 
@@ -114,7 +135,6 @@
     const shortcuts: ShortcutOptions[] = [
       { shortcut: { key: '?', shift: true }, onShortcut: handleOpenShortcutModal },
       { shortcut: { key: '/' }, onShortcut: () => goto(Route.explore()) },
-      { shortcut: { key: 'A', ctrl: true }, onShortcut: () => selectAllAssets(timelineManager, assetInteraction) },
       { shortcut: { key: 'ArrowRight' }, onShortcut: () => setFocusTo('earlier', 'asset') },
       { shortcut: { key: 'ArrowLeft' }, onShortcut: () => setFocusTo('later', 'asset') },
       { shortcut: { key: 'D' }, onShortcut: () => setFocusTo('earlier', 'day') },
@@ -145,4 +165,4 @@
   });
 </script>
 
-<svelte:window onselectstart={onSelectStart} {@attach shortcuts(shortcutList)} />
+<svelte:window onselectstart={onSelectStart} onkeydown={onKeyDown} {@attach shortcuts(shortcutList)} />

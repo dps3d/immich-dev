@@ -4,7 +4,8 @@
   import { menuButtonId } from '#lib/components/shared-components/navigation-bar/NavigationBar.svelte';
   import { mediaQueryManager } from '#lib/stores/media-query-manager.svelte.ts';
   import { sidebarStore } from '#lib/stores/sidebar.svelte.ts';
-  import { onMount, type Snippet } from 'svelte';
+  import { page } from '$app/state';
+  import { onMount, untrack, type Snippet } from 'svelte';
 
   interface Props {
     ariaLabel?: string;
@@ -18,6 +19,11 @@
 
   onMount(() => {
     closeSidebar();
+  });
+
+  $effect(() => {
+    void page.url.pathname;
+    untrack(() => closeSidebar());
   });
 
   const closeSidebar = () => {
@@ -34,6 +40,7 @@
 <nav
   id="sidebar"
   aria-label={ariaLabel}
+  data-sveltekit-preload-data="hover"
   tabindex="-1"
   class="relative z-1 w-0 immich-scrollbar overflow-x-hidden overflow-y-auto bg-light pt-8 transition-all duration-200 sidebar:w-64"
   class:shadow-2xl={isExpanded}
