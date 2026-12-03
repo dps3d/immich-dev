@@ -35,6 +35,9 @@
     mdiTrashCan,
     mdiTrashCanOutline,
     mdiUploadOutline,
+    mdiVideo,
+    mdiVideoOutline,
+    mdiViewGridOutline,
   } from '@mdi/js';
   import { t } from 'svelte-i18n';
   import { fly } from 'svelte/transition';
@@ -44,7 +47,11 @@
 </script>
 
 <Sidebar ariaLabel={$t('primary')}>
+  <NavbarItem title={$t('all')} href={Route.all()} icon={mdiViewGridOutline} />
+
   <NavbarItem title={$t('photos')} href={Route.photos()} icon={mdiImageMultipleOutline} activeIcon={mdiImageMultiple} />
+
+  <NavbarItem title={$t('videos')} href={Route.videos()} icon={mdiVideoOutline} activeIcon={mdiVideo} />
 
   <NavbarItem title={$t('explore')} href={Route.explore()} icon={mdiMagnify} />
 

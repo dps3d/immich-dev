@@ -8,7 +8,8 @@
   import { Route } from '#lib/route.ts';
   import { getAccountAge } from '#lib/utils/auth.ts';
   import { getButtonVisibility } from '#lib/utils/purchase-utils.ts';
-  import { Button, Icon, IconButton, Logo, SupporterBadge, modalManager } from '@immich/ui';
+  import { Button, Icon, IconButton, SupporterBadge, modalManager } from '@immich/ui';
+  import Logo from '#lib/components/shared-components/LumenLogo.svelte';
   import { mdiClose, mdiInformationOutline } from '@mdi/js';
   import { t } from 'svelte-i18n';
   import { SvelteDate } from 'svelte/reactivity';

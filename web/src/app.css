@@ -87,16 +87,27 @@
 
 @layer base {
   :root {
-    /* light */
-    --immich-primary: 66 80 175;
-    --immich-bg: 255 255 255;
-    --immich-fg: 0 0 0;
+    /* light — Lumen Studio default (Graphite + Emerald) */
+    --immich-primary: 5 150 105;
+    --immich-bg: 246 247 249;
+    --immich-fg: 20 22 25;
 
-    /* dark */
-    --immich-dark-primary: 172 203 250;
-    --immich-dark-bg: 10 10 10;
-    --immich-dark-fg: 229 231 235;
-    --immich-dark-gray: 33 33 33;
+    /* dark — Lumen Studio default (Graphite + Emerald) */
+    --immich-dark-primary: 52 211 153;
+    --immich-dark-bg: 16 17 19;
+    --immich-dark-fg: 236 238 241;
+    --immich-dark-gray: 26 29 33;
+  }
+
+  :root[data-lumen-mode='cinema'] {
+    --immich-primary: 24 24 27;
+    --immich-bg: 255 255 255;
+    --immich-fg: 9 9 11;
+
+    --immich-dark-primary: 250 250 250;
+    --immich-dark-bg: 0 0 0;
+    --immich-dark-fg: 250 250 250;
+    --immich-dark-gray: 18 18 21;
   }
 
   button:not(:disabled),
@@ -126,9 +137,9 @@
     font-family: var(--font-sans);
     letter-spacing: 0.1px;
 
-    /* Used by layouts to ensure proper spacing between navbar and content */
-    --navbar-height: calc(4.5rem + 4px);
-    --navbar-height-md: calc(4.5rem + 4px - 14px);
+    /* Used by layouts to ensure proper spacing between navbar and content (Cinema compact header as default) */
+    --navbar-height: 3.5rem;
+    --navbar-height-md: 3.25rem;
   }
 
   :root.dark {
@@ -150,13 +161,13 @@
 
   /* Track */
   html::-webkit-scrollbar-track {
-    background-color: var(--immich-ui-light-100);
+    background-color: transparent;
     border-radius: 4px;
   }
 
   /* Handle */
   html::-webkit-scrollbar-thumb {
-    background-color: color-mix(in oklab, var(--immich-ui-light-600) 40%, transparent);
+    background-color: color-mix(in oklab, var(--immich-ui-light-600) 28%, transparent);
     border-radius: 4px;
   }
 
@@ -198,4 +209,233 @@
   .maplibregl-popup-content {
     @apply bg-subtle rounded-lg;
   }
+}
+
+/* Lumen unified compact Cinema-style header + Studio & Cinema themes */
+#dashboard-navbar,
+#dashboard-navbar > div {
+  transition:
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms ease,
+    grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#main-search-bar {
+  border-radius: 0.45rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  transition:
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms ease,
+    box-shadow 200ms ease;
+}
+
+:root:not([data-lumen-mode='cinema']) #dashboard-navbar {
+  background-color: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(12px);
+}
+
+:root.dark:not([data-lumen-mode='cinema']) #dashboard-navbar,
+:root.dark:not([data-lumen-mode='cinema']) #sidebar {
+  background-color: #15171a;
+  border-color: #262a2f;
+}
+
+:root.dark:not([data-lumen-mode='cinema']) #main-search-bar {
+  background-color: #1e2126;
+  border: 1px solid #2a2e34;
+}
+
+[data-thumbnail-focus-container] {
+  position: relative;
+  overflow: hidden;
+}
+
+:root:not([data-lumen-mode='cinema']) [data-thumbnail-focus-container]:not([data-selected='true']) {
+  border-radius: 6px;
+}
+
+/* Cinema mode (Variant 5): pure OLED, sharp seamless wall */
+:root.dark[data-lumen-mode='cinema'] #dashboard-navbar {
+  background-color: #000000;
+  border-bottom-color: #18181b;
+}
+
+:root.dark[data-lumen-mode='cinema'] #sidebar {
+  background-color: rgba(9, 9, 11, 0.96);
+  backdrop-filter: blur(16px);
+  border-color: #27272a;
+}
+
+:root.dark[data-lumen-mode='cinema'] #main-search-bar {
+  background-color: #0f0f12;
+  border: 1px solid #222226;
+}
+
+:root[data-lumen-mode='cinema'] [data-thumbnail-focus-container] {
+  border-radius: 0px;
+  transition: border-radius 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-lumen-mode='cinema'] [data-asset-id] {
+  border-radius: 0px;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms ease,
+    border-radius 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+
+:root[data-lumen-mode='cinema'] [data-asset-id]:hover,
+:root[data-lumen-mode='cinema'] [data-asset-id]:hover [data-thumbnail-focus-container] {
+  border-radius: 14px;
+}
+
+/* Cinema Spotlight zoom + dim siblings + minimal date captions + clean hover chrome */
+:root[data-lumen-mode='cinema'] .timeline-month {
+  contain: layout size !important;
+  overflow: visible !important;
+}
+
+:root[data-lumen-mode='cinema'] .timeline-month:hover {
+  z-index: 20;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] {
+  overflow: visible !important;
+}
+
+:root[data-lumen-mode='cinema'] [data-testid='timeline-day'] {
+  contain: style !important;
+  overflow: visible !important;
+}
+
+:root[data-lumen-mode='cinema'] [data-testid='timeline-day']:hover {
+  z-index: 20;
+}
+
+:root[data-lumen-mode='cinema'] [data-testid='timeline-day'] > div:first-child {
+  opacity: 0.45;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: opacity 200ms ease;
+}
+
+:root[data-lumen-mode='cinema'] [data-testid='timeline-day']:hover > div:first-child {
+  opacity: 0.92;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid]:hover [data-asset-id] {
+  filter: brightness(0.66) saturate(0.92);
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] [data-asset-id]:hover {
+  filter: brightness(1.06) saturate(1.08);
+  transform: scale(1.035);
+  z-index: 15;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+}
+
+/* Keep edge photos inside viewport when scaling on hover */
+:root[data-lumen-mode='cinema'] [data-asset-id][data-edge='left'] {
+  transform-origin: left center;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] [data-asset-id][data-edge='left']:hover {
+  transform: translateX(8px) scale(1.035);
+}
+
+:root[data-lumen-mode='cinema'] [data-asset-id][data-edge='right'] {
+  transform-origin: right center;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] [data-asset-id][data-edge='right']:hover {
+  transform: translateX(-8px) scale(1.035);
+}
+
+:root[data-lumen-mode='cinema'] [data-asset-id][data-edge='both'] {
+  transform-origin: center center;
+}
+
+:root[data-lumen-mode='cinema'] [data-image-grid] [data-asset-id][data-edge='both']:hover {
+  transform: scale(1.015);
+}
+
+/* Transparent, unobtrusive timeline scrubber */
+[data-id='scrubber'] {
+  background-color: transparent !important;
+  opacity: 0.25;
+  transition: opacity 200ms ease;
+}
+
+[data-id='scrubber']:hover {
+  opacity: 1;
+}
+
+:root[data-lumen-mode='cinema'] [data-id='scrubber'] {
+  opacity: 0.14;
+}
+
+:root[data-lumen-mode='cinema'] [data-id='scrubber']:hover {
+  opacity: 0.95;
+}
+
+@keyframes lumen-shutter-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes lumen-curtain-flash {
+  0% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes lumen-pill-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+
+.lumen-shutter-ring {
+  animation: lumen-shutter-ring 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.lumen-curtain-flash {
+  animation: lumen-curtain-flash 480ms ease-out forwards;
+}
+
+.lumen-pill-pop {
+  animation: lumen-pill-pop 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

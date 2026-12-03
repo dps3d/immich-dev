@@ -25,7 +25,8 @@
   import { ocrManager } from '#lib/stores/ocr.svelte.ts';
   import { alwaysLoadOriginalVideo } from '#lib/stores/preferences.store.ts';
   import { SlideshowNavigation, SlideshowState, slideshowStore } from '#lib/stores/slideshow.store.ts';
-  import { getSharedLink, handlePromiseError } from '#lib/utils.ts';
+  import { lumenUiStore } from '#lib/stores/lumen-ui.svelte.ts';
+  import { getAssetMediaUrl, getSharedLink, handlePromiseError } from '#lib/utils.ts';
   import { navigateToAsset } from '#lib/utils/asset-utils.ts';
   import { handleError } from '#lib/utils/handle-error.ts';
   import { InvocationTracker } from '#lib/utils/invocationTracker.ts';
@@ -33,6 +34,7 @@
   import { SlideshowHistory } from '#lib/utils/slideshow-history.ts';
   import { toTimelineAsset } from '#lib/utils/timeline-util.ts';
   import {
+    AssetMediaSize,
     AssetTypeEnum,
     ReactionType,
     type AlbumResponseDto,
@@ -515,6 +517,15 @@
   {/if}
 
   <!-- Asset Viewer -->
+  {#if lumenUiStore.isCinema}
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[-2] overflow-hidden">
+      <img
+        src={getAssetMediaUrl({ id: asset.id, size: AssetMediaSize.Thumbnail, cacheKey: asset.thumbhash })}
+        alt=""
+        class="size-full scale-125 object-cover opacity-42 blur-3xl saturate-150 transition-all duration-700"
+      />
+    </div>
+  {/if}
   <div data-testid="viewer-content" class="relative z-[-1] col-span-4 col-start-1 row-span-full row-start-1">
     {#if viewerKind === 'StackVideoViewer'}
       <VideoWrapperViewer
