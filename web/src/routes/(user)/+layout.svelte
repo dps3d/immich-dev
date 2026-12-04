@@ -1,5 +1,6 @@
 <script lang="ts">
   import PhotoInspectorPanel from '#lib/components/shared-components/PhotoInspectorPanel.svelte';
+  import MobileBottomNav from '#lib/components/shared-components/navigation-bar/MobileBottomNav.svelte';
   import NavigationBar from '#lib/components/shared-components/navigation-bar/NavigationBar.svelte';
   import UserSidebar from '#lib/components/shared-components/side-bar/UserSidebar.svelte';
   import { assetViewerManager } from '#lib/managers/asset-viewer-manager.svelte.ts';
@@ -98,9 +99,9 @@
       const currentTop = target.scrollTop;
       const delta = currentTop - lastScrollTop;
 
-      if (currentTop <= 24 || delta < -12) {
+      if (currentTop <= 16 || delta < -6) {
         cinemaHeaderHidden = false;
-      } else if (currentTop > 64 && delta > 14) {
+      } else if (currentTop > 36 && delta > 8) {
         cinemaHeaderHidden = true;
       }
 
@@ -188,7 +189,7 @@
         ></div>
       {/if}
 
-      <main class="relative min-w-0">
+      <main class="relative min-w-0 {isHeaderAutoHidden || userLayoutStore.hideNavbar ? '' : 'pb-14 sidebar:pb-0'}">
         {@render children?.()}
       </main>
 
@@ -196,6 +197,8 @@
         <PhotoInspectorPanel />
       {/if}
     </div>
+
+    <MobileBottomNav hidden={isHeaderAutoHidden || userLayoutStore.hideNavbar} />
   {:else}
     {@render children?.()}
   {/if}
